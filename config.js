@@ -10,7 +10,7 @@ window.CONFIG = {
 
   // Link CSV de la planilla "Menús - Las viandas de Nico" (ver LEEME.md, paso 1).
   // Mientras esté vacío se muestran los menús de respaldo de abajo.
-  sheetCsvUrl: "",
+  sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTe7-Za_WFEGSlBWzRlUN5b394LP6awaLvxjsNXPDYuZREdWvWUYYtBWC1ih6L1DuBSUAIecObzzKw6/pub?gid=0&single=true&output=csv",
 
   moneda: "$",
   envio: {
