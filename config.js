@@ -1,0 +1,50 @@
+/* =========================================================
+   CONFIGURACIÓN — este es el único archivo que necesitás editar
+   ========================================================= */
+window.CONFIG = {
+  nombre: "Las viandas de Nico",
+  eslogan: "Comida sana y saludable para tu día a día",
+
+  // Número de WhatsApp: formato internacional, sin +, espacios ni guiones
+  whatsapp: "5493515636217",
+
+  // Link CSV de la planilla "Menús - Las viandas de Nico" (ver LEEME.md, paso 1).
+  // Mientras esté vacío se muestran los menús de respaldo de abajo.
+  sheetCsvUrl: "",
+
+  moneda: "$",
+  envio: {
+    habilitado: true,
+    costo: 0, // 0 = se coordina por WhatsApp según la distancia
+    textoInfo: "El costo de envío varía según la distancia y lo coordinamos por WhatsApp."
+  },
+  retiro: {
+    habilitado: true,
+    textoInfo: "Retiro en domicilio. Coordinamos día, horario y dirección por WhatsApp."
+  },
+  pedidoMinimo: 0,
+  instagram: ""
+};
+
+/* Menús de respaldo (solo se usan si sheetCsvUrl está vacío).
+   Una vez conectada la planilla, los menús se editan allá. */
+window.MENUS_EJEMPLO = [
+  {
+    nombre: "Guiso de lentejas",
+    descripcion: "Guiso casero y nutritivo de lentejas con pollo, vegetales y arroz integral.",
+    ingredientes: "lentejas, arroz integral yamaní, pollo, zanahoria, zapallo, cebolla, pimiento, ajo",
+    precio: "", imagen: "", categoria: "", etiquetas: "", disponible: "si"
+  },
+  {
+    nombre: "Zapallitos rellenos",
+    descripcion: "Zapallitos verdes rellenos de carne y vegetales, gratinados con queso cremoso.",
+    ingredientes: "zapallito verde, carne molida, cebolla, ajo, tomate, huevo, queso cremoso",
+    precio: "", imagen: "", categoria: "", etiquetas: "", disponible: "si"
+  },
+  {
+    nombre: "Pollo a la mostaza",
+    descripcion: "Pollo en salsa de mostaza acompañado de arroz integral yamaní con vegetales.",
+    ingredientes: "pollo, arroz integral yamaní, arveja, zanahoria, cebolla, ajo",
+    precio: "", imagen: "", categoria: "", etiquetas: "", disponible: "si"
+  }
+];

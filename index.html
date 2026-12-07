@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Las viandas de Nico</title>
+  <meta name="description" content="Las viandas de Nico: comida sana y saludable para tu día a día. Pedí online por WhatsApp.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1 id="nombre">Viandas</h1>
+        <p id="eslogan" class="muted"></p>
+      </div>
+      <button class="cart-btn" id="abrirCarrito" aria-label="Ver carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span id="contador" class="badge" hidden>0</span>
+      </button>
+    </div>
+    <nav class="wrap filtros" id="filtros" aria-label="Categorías"></nav>
+  </header>
+
+  <main class="wrap">
+    <p id="estado" class="estado">Cargando menús…</p>
+    <section id="menus" class="grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="wrap pie muted">
+    <span id="pieTexto"></span>
+  </footer>
+
+  <!-- Barra inferior en celular -->
+  <button class="barra-pedido" id="barraPedido" hidden>
+    <span id="barraCant"></span>
+    <strong>Ver pedido</strong>
+    <span id="barraTotal"></span>
+  </button>
+
+  <!-- Carrito -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="carrito" id="carrito" aria-hidden="true" aria-label="Tu pedido">
+    <div class="carrito-head">
+      <h2>Tu pedido</h2>
+      <button class="icon-btn" id="cerrarCarrito" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="carrito-body">
+      <ul id="items" class="items"></ul>
+      <p id="vacio" class="muted vacio">Todavía no agregaste nada.</p>
+
+      <form id="form" class="form" hidden>
+        <label>Tu nombre
+          <input name="nombre" required autocomplete="name" placeholder="Nombre y apellido">
+        </label>
+        <fieldset id="entregaBox">
+          <legend>Entrega</legend>
+          <label class="radio" id="optEnvio"><input type="radio" name="entrega" value="envio"> Envío a domicilio</label>
+          <label class="radio" id="optRetiro"><input type="radio" name="entrega" value="retiro"> Retiro a coordinar</label>
+        </fieldset>
+        <label id="dirBox" hidden>Dirección
+          <input name="direccion" autocomplete="street-address" placeholder="Calle, número, piso, barrio">
+        </label>
+        <p id="entregaInfo" class="muted small"></p>
+        <label>Notas (opcional)
+          <textarea name="notas" rows="2" placeholder="Horario, aclaraciones, alergias…"></textarea>
+        </label>
+      </form>
+    </div>
+    <div class="carrito-foot" id="pie" hidden>
+      <div class="total-row"><span>Total</span><strong id="total"></strong></div>
+      <p id="minimo" class="aviso" hidden></p>
+      <button class="btn-wsp" id="enviar" type="submit" form="form">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
+        Enviar pedido por WhatsApp
+      </button>
+      <button class="link-btn" id="vaciar" type="button">Vaciar carrito</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
