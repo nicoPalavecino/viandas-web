@@ -6,7 +6,7 @@ window.CONFIG = {
   eslogan: "Comida sana y saludable para tu día a día",
 
   // Número de WhatsApp: formato internacional, sin +, espacios ni guiones
-  whatsapp: "5493515636217",
+  whatsapp: "5493517019089",
 
   // Link CSV de la planilla "Menús - Las viandas de Nico" (ver LEEME.md, paso 1).
   // Mientras esté vacío se muestran los menús de respaldo de abajo.
