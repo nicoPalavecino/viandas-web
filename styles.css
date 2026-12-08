@@ -60,7 +60,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .chip.activo { background: var(--principal); border-color: var(--principal); color: #fff; }
 
 /* Grid de menús */
-main { padding-top: 20px; padding-bottom: 100px; }
+main.wrap { padding-top: 20px; padding-bottom: 100px; }
 .estado { text-align: center; color: var(--muted); }
 .estado:empty { display: none; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
@@ -156,3 +156,29 @@ legend { font-size: .9rem; font-weight: 600; padding: 0 4px; }
 #entregaInfo:empty { display: none; }
 input[type="radio"] { accent-color: var(--principal); }
 @media (max-width: 420px) { .top h1 { font-size: 1.25rem; } .top p { font-size: .82rem; } .marca img { width: 44px; height: 44px; } }
+
+/* Precios con descuento */
+.precios { display: flex; flex-direction: column; gap: 2px; }
+.antes { display: block; font-size: .85rem; font-weight: 500; color: var(--muted); }
+.ahorro { align-self: flex-start; background: #E4EBDD; color: var(--principal-dark); font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+
+/* Promo destacada */
+.destacados { display: grid; gap: 18px; margin-bottom: 28px; }
+.promo {
+  background: var(--card); border-radius: var(--radius); overflow: hidden;
+  box-shadow: 0 6px 22px rgba(79, 107, 58, .16); border: 2px solid var(--accent);
+  display: grid; grid-template-columns: 1fr;
+}
+.promo .foto { aspect-ratio: 16 / 9; }
+.promo .card-body { padding: 18px 20px 20px; gap: 10px; }
+.promo h2 { font-size: 1.45rem; color: var(--text); }
+.promo .precio { font-size: 1.6rem; color: var(--accent); }
+.promo .btn { padding: 12px 22px; font-size: 1.05rem; }
+.promo-tag { background: var(--accent); color: #fff; }
+@media (min-width: 760px) {
+  .promo { grid-template-columns: 1.1fr 1fr; }
+  .promo .foto { aspect-ratio: auto; min-height: 300px; }
+  .promo .card-body { padding: 28px 30px; justify-content: center; }
+  .promo h2 { font-size: 1.8rem; }
+}
+.titulo-seccion { font-size: 1.25rem; color: var(--principal); margin: 0 0 14px; }

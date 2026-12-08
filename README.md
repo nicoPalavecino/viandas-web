@@ -32,6 +32,12 @@ Tus datos (nombre, WhatsApp, envío y retiro) ya están cargados en `config.js`.
 | `categoria` | Ej. `Clásicos`, `Livianos`, `Veggie`. Se crean los filtros solos |
 | `etiquetas` | Opcional, separadas por coma: `Vegano, Sin TACC` |
 | `disponible` | `si` o `no` (con `no` se muestra como "Sin stock" y no se puede pedir) |
+| `destacado` | `si` para mostrarlo como **promo destacada arriba de todo**; `no` para los menús normales |
+| `precio_anterior` | Opcional. Precio sin descuento: se muestra tachado junto a "Ahorrás $X" |
+
+### Promociones
+- Para crear una promo (por ejemplo un combo), agregá una fila con `destacado` = `si`, su `precio` con descuento y, si querés, el `precio_anterior` tachado. En `ingredientes` poné qué incluye.
+- Para **terminar una promo**, poné `disponible` = `no`: desaparece de la web.
 
 **Agregar un menú** = agregar una fila. **Sacarlo** = borrar la fila (o poner `no` en disponible).
 Los cambios aparecen en la web en unos **5 minutos** (es la demora de Google al publicar). Podés editar desde la app de Google Sheets del celular.

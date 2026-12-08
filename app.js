@@ -68,7 +68,9 @@
       imagen: urlImagen(r.imagen || r.foto || r.imagenurl || ""),
       categoria: (r.categoria || "").trim(),
       etiquetas: lista(r.etiquetas),
-      disponible: siNo(r.disponible)
+      disponible: siNo(r.disponible),
+      destacado: /^(si|sí|true|1|x)$/i.test(String(r.destacado || "").trim()),
+      precioAnterior: precioNum(r.precioanterior)
     };
   }
 
@@ -118,9 +120,41 @@
     return `<div class="qty"><button data-menos="${m.id}" aria-label="Quitar uno">−</button><span>${q}</span><button data-mas="${m.id}" aria-label="Agregar uno">+</button></div>`;
   }
 
+  function precioHtml(m) {
+    const ahorro = m.precioAnterior > m.precio && m.precio > 0 ? m.precioAnterior - m.precio : 0;
+    return `<span class="precio">${ahorro ? `<s class="antes">${dinero(m.precioAnterior)}</s>` : ""}${precioTxt(m.precio)}</span>` +
+      (ahorro ? `<span class="ahorro">Ahorrás ${dinero(ahorro)}</span>` : "");
+  }
+
+  function pintarDestacados() {
+    // Promos: destacado = si y disponible = si. Para terminar una promo, poné disponible = no.
+    const promos = menus.filter((m) => m.destacado && m.disponible);
+    const sec = $("#destacados");
+    sec.hidden = !promos.length;
+    sec.innerHTML = promos.map((m) => `
+      <article class="promo" data-id="${m.id}">
+        <div class="foto">
+          ${m.imagen ? `<img src="${esc(m.imagen)}" alt="${esc(m.nombre)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+          <div class="sin-foto">🍲</div>
+          <div class="tags"><span class="tag promo-tag">★ Promo</span>${m.etiquetas.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        </div>
+        <div class="card-body">
+          <h2>${esc(m.nombre)}</h2>
+          ${m.descripcion ? `<p class="desc">${esc(m.descripcion)}</p>` : ""}
+          ${m.ingredientes.length ? `<details class="ingr" open><summary>Incluye</summary><ul>${m.ingredientes.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></details>` : ""}
+          <div class="card-foot">
+            <div class="precios">${precioHtml(m)}</div>
+            <span class="ctrl">${controlCantidad(m)}</span>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+
   function pintarMenus() {
-    const visibles = menus.filter((m) => categoria === "Todos" || m.categoria === categoria)
+    pintarDestacados();
+    const visibles = menus.filter((m) => !m.destacado && (categoria === "Todos" || m.categoria === categoria))
       .sort((a, b) => b.disponible - a.disponible);
+    $("#tituloMenus").hidden = !(visibles.length && !$("#destacados").hidden);
     $("#menus").innerHTML = visibles.map((m) => `
       <article class="card ${m.disponible ? "" : "agotado"}" data-id="${m.id}">
         <div class="foto">
@@ -136,7 +170,7 @@
           ${m.descripcion ? `<p class="desc">${esc(m.descripcion)}</p>` : ""}
           ${m.ingredientes.length ? `<details class="ingr"><summary>Ingredientes</summary><ul>${m.ingredientes.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></details>` : ""}
           <div class="card-foot">
-            <span class="precio">${precioTxt(m.precio)}</span>
+            <div class="precios">${precioHtml(m)}</div>
             <span class="ctrl">${controlCantidad(m)}</span>
           </div>
         </div>
@@ -144,7 +178,7 @@
   }
 
   function refrescarCard(id) {
-    const card = document.querySelector(`.card[data-id="${id}"] .ctrl`);
+    const card = document.querySelector(`[data-id="${id}"] .ctrl`);
     const m = menus.find((x) => x.id === id);
     if (card && m) card.innerHTML = controlCantidad(m);
   }
@@ -176,7 +210,7 @@
 
     $("#contador").hidden = !cant; $("#contador").textContent = cant;
     $("#barraPedido").hidden = !cant;
-    $("#barraCant").textContent = cant + (cant === 1 ? " vianda" : " viandas");
+    $("#barraCant").textContent = cant + (cant === 1 ? " producto" : " productos");
     $("#barraTotal").textContent = totalTxt(total);
 
     $("#vacio").hidden = !!cant; $("#form").hidden = !cant; $("#pie").hidden = !cant;
