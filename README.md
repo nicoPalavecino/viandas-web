@@ -5,7 +5,8 @@
 |---|---|---|
 | `config.js` | Nombre, WhatsApp, link de la planilla, envío/retiro | Ya está cargado; solo falta el link de la planilla |
 | `plantilla-menus.csv` | Copia de respaldo de los menús | No hace falta |
-| `index.html`, `styles.css`, `app.js` | La web | No hace falta |
+| `index.html`, `styles.css`, `app.js` | La web (colores en `styles.css`, al principio) | No hace falta |
+| `img/` | Logo e ícono de la pestaña | Reemplazá los archivos con el mismo nombre si cambiás el logo |
 
 ---
 
