@@ -26,6 +26,92 @@
     return parseFloat(s) || 0;
   }
 
+  /* ---------- Horario de pedidos (hora de Argentina, UTC-3) ---------- */
+  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const DIA = 864e5;
+  let H = { ...C.pedidos };          // ajustes vigentes (config + planilla)
+  let desfase = 0;                   // diferencia entre el reloj del servidor y el del celular
+  let estado = null;                 // resultado de calcularEstado()
+
+  const idxDia = (n) => DIAS.findIndex((d) => slug(d) === slug(String(n || "").trim()));
+  function parseMomento(txt) {        // "viernes 09:00" -> { dia: 5, min: 540 }
+    const m = String(txt || "").trim().match(/^(\S+)\s+(\d{1,2})(?::(\d{2}))?/);
+    if (!m || idxDia(m[1]) < 0) return null;
+    return { dia: idxDia(m[1]), min: +m[2] * 60 + +(m[3] || 0) };
+  }
+  // Fecha "de Argentina": guardada como UTC desplazado, se lee con getUTC*
+  const ahoraArg = () => new Date(Date.now() + desfase - 3 * 36e5);
+  const minSemana = (d) => ((d.getUTCDay() + 6) % 7) * 1440 + d.getUTCHours() * 60 + d.getUTCMinutes();
+  const momSemana = (mo) => ((mo.dia + 6) % 7) * 1440 + mo.min;
+  function proxima(desde, mo) {       // próxima vez (estrictamente después de "desde") que llega ese momento
+    const lunes = desde.getTime() - minSemana(desde) * 6e4 - desde.getUTCSeconds() * 1e3 - desde.getUTCMilliseconds();
+    let t = lunes + momSemana(mo) * 6e4;
+    if (t <= desde.getTime()) t += 7 * DIA;
+    return new Date(t);
+  }
+  function proximoDia(desde, idx) {   // próximo día "idx" después de la fecha "desde"
+    let d = new Date(Date.UTC(desde.getUTCFullYear(), desde.getUTCMonth(), desde.getUTCDate()) + DIA);
+    while (d.getUTCDay() !== idx) d = new Date(d.getTime() + DIA);
+    return d;
+  }
+  const fecha = (d) => `${DIAS[d.getUTCDay()]} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+  const hora = (d) => d.getUTCMinutes() ? `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")} hs` : `${d.getUTCHours()} hs`;
+
+  function calcularEstado() {
+    const abre = parseMomento(H.abre), cierra = parseMomento(H.cierra);
+    const ahora = ahoraArg();
+    if (!abre || !cierra) return { abierto: true, sinHorario: true };
+    const proxCierre = proxima(ahora, cierra), proxApertura = proxima(ahora, abre);
+    const modo = slug(H.estado || "automatico");
+    const abierto = modo === "cerrado" ? false : modo === "abierto" ? true : proxCierre < proxApertura;
+    const cierre = abierto ? proxCierre : proxima(proxApertura, cierra);
+    const cocina = proximoDia(cierre, idxDia(H.diaCocina) < 0 ? 1 : idxDia(H.diaCocina));
+    const entrega = idxDia(H.diaEntrega) < 0 ? cocina : proximoDia(new Date(cocina.getTime() - DIA), idxDia(H.diaEntrega));
+    return { abierto, apertura: proxApertura, cierre, cocina, entrega };
+  }
+
+  async function sincronizarHora() {
+    // Usa la hora del servidor (Netlify) para no depender del reloj del celular
+    try {
+      const r = await fetch(location.href, { method: "HEAD", cache: "no-store" });
+      const d = Date.parse(r.headers.get("date"));
+      if (d) desfase = d - Date.now();
+    } catch {}
+  }
+
+  function textoHorario() {
+    const a = parseMomento(H.abre), c = parseMomento(H.cierra);
+    if (!a || !c) return "";
+    const h = (mo) => `${DIAS[mo.dia]} ${Math.floor(mo.min / 60)}${mo.min % 60 ? ":" + String(mo.min % 60).padStart(2, "0") : ""} hs`;
+    return `Tomamos pedidos del ${h(a)} al ${h(c)}.`;
+  }
+
+  function pintarHorario() {
+    estado = calcularEstado();
+    const f = $("#franja");
+    if (estado.sinHorario) { f.hidden = true; return; }
+    f.hidden = false;
+    f.className = "franja " + (estado.abierto ? "abierta" : "cerrada");
+    f.innerHTML = estado.abierto
+      ? `<strong>Pedidos abiertos</strong> hasta el ${fecha(estado.cierre)} a las ${hora(estado.cierre)} · Cocino el ${fecha(estado.cocina)} · Entrega el ${fecha(estado.entrega)}`
+      : `<strong>Pedidos cerrados.</strong> ${esc(H.mensajeCerrado) || `Abrimos el ${fecha(estado.apertura)} a las ${hora(estado.apertura)}.`}`;
+    pintarCarrito();
+  }
+
+  function avisoCerrado() {
+    if (!estado || estado.abierto || sessionStorage.getItem("viandas-aviso")) return;
+    sessionStorage.setItem("viandas-aviso", "1");
+    $("#modalTexto").innerHTML = (H.mensajeCerrado ? `${esc(H.mensajeCerrado)}<br><br>` :
+      `${textoHorario()}<br>Volvemos a abrir el <strong>${fecha(estado.apertura)} a las ${hora(estado.apertura)}</strong>.<br><br>`) +
+      "Mientras tanto podés mirar el menú y armar tu carrito: queda guardado para cuando abramos.";
+    $("#modal").hidden = false;
+  }
+
+  function avisame() {
+    const txt = "¡Hola! Quiero que me avisen cuando abran los pedidos de la semana 🙌";
+    window.open(`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`, "_blank");
+  }
+
   // Convierte links de Google Drive compartidos en links de imagen directos
   function urlImagen(url) {
     url = String(url || "").trim();
@@ -75,6 +161,19 @@
   }
 
   /* ---------- Carga de datos ---------- */
+  async function cargarAjustes() {
+    if (!C.ajustesCsvUrl) return;
+    try {
+      const res = await fetch(C.ajustesCsvUrl + (C.ajustesCsvUrl.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error(res.status);
+      const mapa = { estadopedidos: "estado", abre: "abre", cierra: "cierra", diacocina: "diaCocina", diaentrega: "diaEntrega", mensajecerrado: "mensajeCerrado" };
+      for (const f of parseCSV(await res.text())) {
+        const k = mapa[slug(f.clave || "").replace(/-/g, "")];
+        if (k && (f.valor || k === "mensajeCerrado")) H[k] = f.valor;
+      }
+    } catch (e) { console.error("No se pudo leer la pestaña Ajustes", e); }
+  }
+
   async function cargarMenus() {
     let filas;
     if (C.sheetCsvUrl) {
@@ -225,7 +324,18 @@
     const faltaMinimo = C.pedidoMinimo && sub < C.pedidoMinimo;
     $("#minimo").hidden = !faltaMinimo;
     $("#minimo").textContent = faltaMinimo ? `El pedido mínimo es de ${dinero(C.pedidoMinimo)}. Te faltan ${dinero(C.pedidoMinimo - sub)}.` : "";
-    $("#enviar").disabled = !!faltaMinimo;
+    const cerrado = estado && !estado.abierto;
+    $("#enviar").disabled = !!faltaMinimo || cerrado;
+    $("#enviar").hidden = cerrado;
+    $("#cerradoBox").hidden = !cerrado;
+    if (cerrado) $("#form").hidden = true;
+    $("#entregaFecha").hidden = !estado || estado.sinHorario;
+    if (estado && !estado.sinHorario) {
+      $("#entregaFecha").innerHTML = cerrado
+        ? `Los pedidos están cerrados. Abrimos el <strong>${fecha(estado.apertura)} a las ${hora(estado.apertura)}</strong>. Tu carrito queda guardado.`
+        : `📅 Entrega: <strong>${fecha(estado.entrega)}</strong> · Pedidos hasta el ${fecha(estado.cierre)} ${hora(estado.cierre)}`;
+      $("#entregaFecha").className = cerrado ? "aviso" : "entrega-fecha";
+    }
   }
 
   function actualizarEntrega() {
@@ -252,10 +362,17 @@
     const f = new FormData($("#form"));
     const e = entrega();
     if ((C.envio.habilitado || C.retiro.habilitado) && !e) { toast("Elegí envío o retiro"); return; }
+    pintarHorario();
+    if (estado && !estado.abierto) { toast("Los pedidos están cerrados en este momento"); return; }
 
     const ls = lineas();
     const envio = costoEnvio();
-    let txt = `¡Hola! Quiero hacer un pedido 🍲\n\n`;
+    let txt = `¡Hola! Quiero hacer un pedido 🍲\n`;
+    if (estado && !estado.sinHorario) {
+      const c = estado.cocina;
+      txt += `📅 *Pedido semana del ${c.getUTCDate()}/${c.getUTCMonth() + 1}* · Entrega ${fecha(estado.entrega)}\n`;
+    }
+    txt += `\n`;
     ls.forEach(({ m, q }) => { txt += `• ${q} x ${m.nombre}${m.precio > 0 ? " — " + dinero(m.precio * q) : ""}\n`; });
     if (envio) txt += `• Envío — ${dinero(envio)}\n`;
     txt += `\n*Total: ${totalTxt(subtotal() + envio)}*`;
@@ -282,9 +399,13 @@
   $("#barraPedido").onclick = abrir;
   $("#cerrarCarrito").onclick = cerrar;
   $("#overlay").onclick = cerrar;
-  document.addEventListener("keydown", (e) => e.key === "Escape" && cerrar());
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrar(); $("#modal").hidden = true; } });
   $("#form").addEventListener("change", (e) => e.target.name === "entrega" && actualizarEntrega());
   $("#form").addEventListener("submit", enviarPedido);
+  $("#avisame").onclick = avisame;
+  $("#modalAvisame").onclick = () => { $("#modal").hidden = true; avisame(); };
+  $("#modalCerrar").onclick = () => ($("#modal").hidden = true);
+  $("#modal").addEventListener("click", (e) => e.target.id === "modal" && ($("#modal").hidden = true));
   $("#vaciar").onclick = () => { if (confirm("¿Vaciar el carrito?")) { carrito = {}; guardarCarrito(); pintarMenus(); pintarCarrito(); } };
 
   /* ---------- Inicio ---------- */
@@ -301,5 +422,8 @@
   $("#pieTexto").innerHTML = `© ${new Date().getFullYear()} ${esc(C.nombre)}` +
     (C.instagram ? ` · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">@${esc(C.instagram)}</a>` : "");
 
+  pintarHorario();                       // primer cálculo con el reloj del celular
+  Promise.all([sincronizarHora(), cargarAjustes()]).then(() => { pintarHorario(); avisoCerrado(); });
+  setInterval(pintarHorario, 60e3);      // abre y cierra sola aunque la página quede abierta
   cargarMenus();
 })();

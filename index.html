@@ -16,6 +16,7 @@
 </head>
 <body>
   <header class="top">
+    <div id="franja" class="franja" role="status" hidden></div>
     <div class="wrap top-inner">
       <div class="marca">
         <img src="img/logo-n.svg" alt="Logo" width="52" height="52">
@@ -80,15 +81,29 @@
       </form>
     </div>
     <div class="carrito-foot" id="pie" hidden>
+      <p id="entregaFecha" class="entrega-fecha" hidden></p>
       <div class="total-row"><span>Total</span><strong id="total"></strong></div>
       <p id="minimo" class="aviso" hidden></p>
       <button class="btn-wsp" id="enviar" type="submit" form="form">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
         Enviar pedido por WhatsApp
       </button>
+      <div id="cerradoBox" class="cerrado-box" hidden>
+        <button class="btn-wsp btn-avisame" id="avisame" type="button">Avisame cuando abran los pedidos</button>
+      </div>
       <button class="link-btn" id="vaciar" type="button">Vaciar carrito</button>
     </div>
   </aside>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" hidden>
+    <div class="modal-caja">
+      <img src="img/logo-n.svg" alt="" width="64" height="64">
+      <h2 id="modalTitulo">Los pedidos están cerrados</h2>
+      <p id="modalTexto"></p>
+      <button class="btn-wsp" id="modalAvisame" type="button">Avisame cuando abran</button>
+      <button class="link-btn" id="modalCerrar" type="button">Ver el menú</button>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" hidden></div>
 

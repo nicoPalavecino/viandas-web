@@ -23,6 +23,19 @@ window.CONFIG = {
     textoInfo: "Retiro en domicilio. Coordinamos día, horario y dirección por WhatsApp."
   },
   pedidoMinimo: 0,
+
+  // Horario de pedidos (hora de Argentina). Fuera de esta franja se puede ver
+  // el menú pero no enviar pedidos. Si cargás el link de la pestaña "Ajustes"
+  // de la planilla (ajustesCsvUrl), lo que pongas ahí manda sobre esto.
+  pedidos: {
+    estado: "automatico",          // "automatico", "cerrado" (cierre forzado) o "abierto"
+    abre: "viernes 09:00",
+    cierra: "domingo 23:00",
+    diaCocina: "lunes",
+    diaEntrega: "martes",
+    mensajeCerrado: ""             // opcional, ej. "Esta semana no cocinamos. Volvemos el 4/1"
+  },
+  ajustesCsvUrl: "",
   instagram: ""
 };
 

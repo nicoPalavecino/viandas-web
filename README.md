@@ -47,6 +47,18 @@ Los cambios aparecen en la web en unos **5 minutos** (es la demora de Google al 
 - También sirve cualquier link directo a una imagen (Imgur, tu Instagram no sirve).
 - Recomendado: fotos horizontales, de menos de 1 MB.
 
+### Horario de pedidos (pestaña "Ajustes")
+La web abre y cierra los pedidos sola según el horario, con la hora de Argentina (no depende del reloj del celular del cliente). Fuera de horario el menú se sigue viendo, pero no se puede enviar el pedido: aparece un aviso y un botón "Avisame cuando abran" que abre tu WhatsApp.
+
+| clave | qué hace |
+|---|---|
+| `estado_pedidos` | `automatico` (abre y cierra solo), `cerrado` (cierra ya, por ejemplo si te quedaste sin ingredientes) o `abierto` (abre fuera de horario) |
+| `abre` / `cierra` | Día y hora, ej. `viernes 09:00` y `domingo 23:00` |
+| `dia_cocina` / `dia_entrega` | Se muestran en la web y en el pedido ("Pedido semana del 14/12 · Entrega martes 15/12") |
+| `mensaje_cerrado` | Opcional, reemplaza el aviso de cerrado (vacaciones, feriados) |
+
+Para que la web lea esta pestaña tiene que estar publicada (Archivo → Compartir → Publicar en la web → hoja **Ajustes** → .csv) y su link cargado en `ajustesCsvUrl` dentro de `config.js`. Mientras no esté, se usa el horario de `config.js`.
+
 ## Paso 2 — Publicar la web gratis
 **Opción rápida: Netlify**
 1. Entrá a [app.netlify.com/drop](https://app.netlify.com/drop) (creá una cuenta gratis).
