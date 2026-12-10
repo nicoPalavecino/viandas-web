@@ -35,7 +35,7 @@ window.CONFIG = {
     diaEntrega: "martes",
     mensajeCerrado: ""             // opcional, ej. "Esta semana no cocinamos. Volvemos el 4/1"
   },
-  ajustesCsvUrl: "",
+  ajustesCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTe7-Za_WFEGSlBWzRlUN5b394LP6awaLvxjsNXPDYuZREdWvWUYYtBWC1ih6L1DuBSUAIecObzzKw6/pub?gid=777&single=true&output=csv",
   instagram: ""
 };
 
