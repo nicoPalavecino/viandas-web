@@ -1,5 +1,5 @@
 nombre,descripcion,ingredientes,precio,imagen,categoria,etiquetas,disponible,destacado,precio_anterior
-Guiso de lentejas,"Guiso casero y nutritivo de lentejas con pollo, vegetales y arroz integral.","Lentejas, Arroz integral yamaní, Pollo, Zanahoria, Zapallo, Cebolla, Pimiento, Ajo",8500,,,,si,no,
-Zapallitos rellenos,"Zapallitos verdes rellenos de carne y vegetales, gratinados con queso cremoso.","Zapallito verde, Carne molida, Cebolla, Ajo, Tomate, Huevo, Queso cremoso",8500,,,,si,no,
-Pollo a la mostaza,Pollo en salsa de mostaza acompañado de arroz integral yamaní con vegetales.,"Pollo, Arroz integral yamaní, Arveja, Zanahoria, Cebolla, Ajo",8500,,,,si,no,
-Combo lanzamiento: los 3 menús,Probá los 3 menús con precio especial de lanzamiento. Una vianda de cada uno.,"Guiso de lentejas, Zapallitos rellenos, Pollo a la mostaza",24000,,,,si,si,25500
+Guiso de lentejas,"Guiso casero y nutritivo de lentejas con pollo, vegetales y arroz integral.","Lentejas, Arroz integral yamaní, Pollo, Zanahoria, Zapallo, Cebolla, Pimiento, Ajo",8500,img/menus/guiso-de-lentejas.jpg,,,si,no,
+Zapallitos rellenos,"Zapallitos verdes rellenos de carne y vegetales, gratinados con queso cremoso.","Zapallito verde, Carne molida, Cebolla, Ajo, Tomate, Huevo, Queso cremoso",8500,img/menus/zapallitos-rellenos.jpg,,,si,no,
+Pollo a la mostaza,Pollo en salsa de mostaza acompañado de arroz integral yamaní con vegetales.,"Pollo, Arroz integral yamaní, Arveja, Zanahoria, Cebolla, Ajo",8500,img/menus/pollo-a-la-mostaza.jpg,,,si,no,
+Combo lanzamiento: los 3 menús,Probá los 3 menús con precio especial de lanzamiento. Una vianda de cada uno.,"Guiso de lentejas, Zapallitos rellenos, Pollo a la mostaza",24000,img/menus/combo-lanzamiento.jpg,,,si,si,25500
