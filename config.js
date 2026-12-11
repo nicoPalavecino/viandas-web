@@ -3,7 +3,7 @@
    ========================================================= */
 window.CONFIG = {
   nombre: "Las viandas de Nico",
-  eslogan: "Comida sana y saludable para tu día a día",
+  eslogan: "Comer rico y sano también fuera de casa",
 
   // Número de WhatsApp: formato internacional, sin +, espacios ni guiones
   whatsapp: "5493517019089",
