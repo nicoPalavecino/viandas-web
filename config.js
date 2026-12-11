@@ -2,7 +2,7 @@
    CONFIGURACIÓN — este es el único archivo que necesitás editar
    ========================================================= */
 window.CONFIG = {
-  nombre: "Las viandas de Nico",
+  nombre: "Las Viandas de Nico",
   eslogan: "Comer rico y sano también fuera de casa",
 
   // Número de WhatsApp: formato internacional, sin +, espacios ni guiones
