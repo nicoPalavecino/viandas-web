@@ -166,10 +166,11 @@
     try {
       const res = await fetch(C.ajustesCsvUrl + (C.ajustesCsvUrl.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error(res.status);
-      const mapa = { estadopedidos: "estado", abre: "abre", cierra: "cierra", diacocina: "diaCocina", diaentrega: "diaEntrega", mensajecerrado: "mensajeCerrado" };
+      const mapa = { estadopedidos: "estado", abre: "abre", cierra: "cierra", diacocina: "diaCocina", diaentrega: "diaEntrega", mensajecerrado: "mensajeCerrado", descuentoporcantidad: "descuento" };
       for (const f of parseCSV(await res.text())) {
         const k = mapa[slug(f.clave || "").replace(/-/g, "")];
-        if (k && (f.valor || k === "mensajeCerrado")) H[k] = f.valor;
+        if (k === "descuento") C.descuentoPorCantidad = f.valor;
+        else if (k && (f.valor || k === "mensajeCerrado")) H[k] = f.valor;
       }
     } catch (e) { console.error("No se pudo leer la pestaña Ajustes", e); }
   }
@@ -221,8 +222,10 @@
 
   function precioHtml(m) {
     const ahorro = m.precioAnterior > m.precio && m.precio > 0 ? m.precioAnterior - m.precio : 0;
+    const mejor = participa(m) && escalas()[0];
     return `<span class="precio">${ahorro ? `<s class="antes">${dinero(m.precioAnterior)}</s>` : ""}${precioTxt(m.precio)}</span>` +
-      (ahorro ? `<span class="ahorro">Ahorrás ${dinero(ahorro)}</span>` : "");
+      (ahorro ? `<span class="ahorro">Ahorrás ${dinero(ahorro)}</span>` : "") +
+      (mejor ? `<span class="pack-hint">${mejor.min} o más: ${dinero(Math.max(0, m.precio - mejor.desc))} c/u</span>` : "");
   }
 
   function pintarDestacados() {
@@ -251,9 +254,10 @@
 
   function pintarMenus() {
     pintarDestacados();
+    pintarPacks();
     const visibles = menus.filter((m) => !m.destacado && (categoria === "Todos" || m.categoria === categoria))
       .sort((a, b) => b.disponible - a.disponible);
-    $("#tituloMenus").hidden = !(visibles.length && !$("#destacados").hidden);
+    $("#tituloMenus").hidden = !(visibles.length && (!$("#destacados").hidden || !$("#packs").hidden));
     $("#menus").innerHTML = visibles.map((m) => `
       <article class="card ${m.disponible ? "" : "agotado"}" data-id="${m.id}">
         <div class="foto">
@@ -294,12 +298,48 @@
     guardarCarrito(); refrescarCard(id); pintarCarrito();
   }
 
+  /* ---------- Descuento por cantidad ---------- */
+  function escalas() {          // "2:250, 3:500" -> [{ min: 3, desc: 500 }, { min: 2, desc: 250 }]
+    return String(C.descuentoPorCantidad || "").split(/[,;\n]/)
+      .map((t) => t.match(/(\d+)\s*[:=]\s*\$?\s*([\d.]+)/)).filter(Boolean)
+      .map((m) => ({ min: +m[1], desc: precioNum(m[2]) })).filter((e) => e.min > 1 && e.desc > 0)
+      .sort((a, b) => b.min - a.min);
+  }
+  const participa = (m) => !m.destacado && m.precio > 0;   // las promos destacadas ya tienen su precio
+  const viandasPack = () => lineas().reduce((s, l) => s + (participa(l.m) ? l.q : 0), 0);
+  const escalaPara = (n) => escalas().find((e) => n >= e.min);
+  function precioUnit(m) {
+    const e = participa(m) && escalaPara(viandasPack());
+    return e ? Math.max(0, m.precio - e.desc) : m.precio;
+  }
+  const ahorroPack = () => lineas().reduce((s, l) => s + (l.m.precio - precioUnit(l.m)) * l.q, 0);
+  function precioBase() {        // precio común de los menús que participan (si todos valen lo mismo)
+    const ps = [...new Set(menus.filter((m) => participa(m) && m.disponible).map((m) => m.precio))];
+    return ps.length === 1 ? ps[0] : 0;
+  }
+  function textoEscala(e, base) {
+    return base ? `${dinero(base - e.desc)} c/u` : `${dinero(e.desc)} menos c/u`;
+  }
+
+  function pintarPacks() {
+    const es = escalas().slice().reverse(), sec = $("#packs");
+    sec.hidden = !es.length || !menus.some((m) => participa(m) && m.disponible);
+    if (sec.hidden) return;
+    const base = precioBase();
+    sec.innerHTML = `
+      <div class="packs-txt"><h2>Llevá más, pagá menos</h2><p>Combiná los menús como quieras: el precio baja según cuántas viandas lleves.</p></div>
+      <ul class="escalas">
+        ${base ? `<li><strong>1 vianda</strong><span>${dinero(base)}</span><small>c/u</small></li>` : ""}
+        ${es.map((e, i) => `<li class="${i === es.length - 1 ? "mejor" : ""}"><strong>${e.min}${i === es.length - 1 ? " o más" : " viandas"}</strong><span>${base ? dinero(base - e.desc) : "−" + dinero(e.desc)}</span><small>c/u</small></li>`).join("")}
+      </ul>`;
+  }
+
   function lineas() {
     return Object.entries(carrito).map(([id, q]) => ({ m: menus.find((x) => x.id === id), q })).filter((l) => l.m);
   }
   const entrega = () => (document.querySelector('input[name="entrega"]:checked') || {}).value;
   function costoEnvio() { return entrega() === "envio" ? (C.envio.costo || 0) : 0; }
-  function subtotal() { return lineas().reduce((s, l) => s + l.m.precio * l.q, 0); }
+  function subtotal() { return lineas().reduce((s, l) => s + precioUnit(l.m) * l.q, 0); }
 
   function pintarCarrito() {
     const ls = lineas();
@@ -316,11 +356,20 @@
     $("#items").innerHTML = ls.map(({ m, q }) => `
       <li class="item">
         ${m.imagen ? `<img src="${esc(m.imagen)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=mini>🍲</span>'">` : `<span class="mini">🍲</span>`}
-        <div><div class="item-nombre">${esc(m.nombre)}</div><div class="item-sub">${m.precio > 0 ? `${dinero(m.precio)} c/u · ${dinero(m.precio * q)}` : "Precio a consultar"}</div></div>
+        <div><div class="item-nombre">${esc(m.nombre)}</div><div class="item-sub">${m.precio > 0 ? `${precioUnit(m) < m.precio ? `<s>${dinero(m.precio)}</s> ` : ""}${dinero(precioUnit(m))} c/u · ${dinero(precioUnit(m) * q)}` : "Precio a consultar"}</div></div>
         <div class="qty"><button data-menos="${m.id}" aria-label="Quitar uno">−</button><span>${q}</span><button data-mas="${m.id}" aria-label="Agregar uno">+</button></div>
       </li>`).join("");
 
     $("#total").textContent = totalTxt(total);
+    // Mensaje del descuento por cantidad: cuánto ahorra y cuánto le falta para el siguiente escalón
+    const n = viandasPack(), ah = ahorroPack();
+    const prox = escalas().slice().reverse().find((e) => e.min > n);
+    const base = precioBase();
+    let msg = "";
+    if (ah > 0) msg = `🎉 Precio por cantidad: ahorrás <strong>${dinero(ah)}</strong>.`;
+    if (prox && n > 0) msg += ` Sumá ${prox.min - n} vianda${prox.min - n > 1 ? "s" : ""} más y cada una te queda a <strong>${textoEscala(prox, base)}</strong>.`;
+    $("#packHint").innerHTML = msg.trim();
+    $("#packHint").hidden = !msg;
     const faltaMinimo = C.pedidoMinimo && sub < C.pedidoMinimo;
     $("#minimo").hidden = !faltaMinimo;
     $("#minimo").textContent = faltaMinimo ? `El pedido mínimo es de ${dinero(C.pedidoMinimo)}. Te faltan ${dinero(C.pedidoMinimo - sub)}.` : "";
@@ -373,7 +422,11 @@
       txt += `📅 *Pedido semana del ${c.getUTCDate()}/${c.getUTCMonth() + 1}* · Entrega ${fecha(estado.entrega)}\n`;
     }
     txt += `\n`;
-    ls.forEach(({ m, q }) => { txt += `• ${q} x ${m.nombre}${m.precio > 0 ? " — " + dinero(m.precio * q) : ""}\n`; });
+    ls.forEach(({ m, q }) => {
+      const u = precioUnit(m);
+      txt += `• ${q} x ${m.nombre}${m.precio > 0 ? ` — ${dinero(u * q)}${u < m.precio && q > 1 ? ` (${dinero(u)} c/u)` : ""}` : ""}\n`;
+    });
+    if (ahorroPack() > 0) txt += `🎉 Precio por cantidad (${viandasPack()} viandas): ahorrás ${dinero(ahorroPack())}\n`;
     if (envio) txt += `• Envío — ${dinero(envio)}\n`;
     txt += `\n*Total: ${totalTxt(subtotal() + envio)}*`;
     if (e === "envio" && !envio) txt += ` + envío según distancia`;
@@ -423,7 +476,7 @@
     (C.instagram ? ` · <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">@${esc(C.instagram)}</a>` : "");
 
   pintarHorario();                       // primer cálculo con el reloj del celular
-  Promise.all([sincronizarHora(), cargarAjustes()]).then(() => { pintarHorario(); avisoCerrado(); });
+  Promise.all([sincronizarHora(), cargarAjustes()]).then(() => { pintarHorario(); avisoCerrado(); if (menus.length) pintarMenus(); });
   setInterval(pintarHorario, 60e3);      // abre y cierra sola aunque la página quede abierta
   cargarMenus();
 })();

@@ -35,6 +35,12 @@ window.CONFIG = {
     diaEntrega: "martes",
     mensajeCerrado: ""             // opcional, ej. "Esta semana no cocinamos. Volvemos el 4/1"
   },
+
+  // Descuento por cantidad, combinando cualquier menú (no aplica a promos destacadas).
+  // Formato "cantidad mínima:descuento por vianda". Con viandas de $8.500:
+  // "2:250, 3:500" → 2 viandas a $8.250 c/u, 3 o más a $8.000 c/u. Vacío = sin descuento.
+  // Si cargás "descuento_por_cantidad" en la pestaña Ajustes, manda lo de la planilla.
+  descuentoPorCantidad: "2:250, 3:500",
   ajustesCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTe7-Za_WFEGSlBWzRlUN5b394LP6awaLvxjsNXPDYuZREdWvWUYYtBWC1ih6L1DuBSUAIecObzzKw6/pub?gid=777&single=true&output=csv",
   instagram: ""
 };

@@ -56,6 +56,7 @@ La web abre y cierra los pedidos sola según el horario, con la hora de Argentin
 | `abre` / `cierra` | Día y hora, ej. `viernes 09:00` y `domingo 23:00` |
 | `dia_cocina` / `dia_entrega` | Se muestran en la web y en el pedido ("Pedido semana del 14/12 · Entrega martes 15/12") |
 | `mensaje_cerrado` | Opcional, reemplaza el aviso de cerrado (vacaciones, feriados) |
+| `descuento_por_cantidad` | Descuento por vianda según cuántas lleve, combinando menús. Ej. `2:250, 3:500` con viandas de $8.500 → 2 a $8.250 c/u y 3 o más a $8.000 c/u. Vacío = sin descuento. No se aplica a promos destacadas |
 
 Para que la web lea esta pestaña tiene que estar publicada (Archivo → Compartir → Publicar en la web → hoja **Ajustes** → .csv) y su link cargado en `ajustesCsvUrl` dentro de `config.js`. Mientras no esté, se usa el horario de `config.js`.
 
