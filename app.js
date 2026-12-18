@@ -156,7 +156,8 @@
       etiquetas: lista(r.etiquetas),
       disponible: siNo(r.disponible),
       destacado: /^(si|sí|true|1|x)$/i.test(String(r.destacado || "").trim()),
-      precioAnterior: precioNum(r.precioanterior)
+      precioAnterior: precioNum(r.precioanterior),
+      nuevo: /^(si|sí|true|1|x)$/i.test(String(r.nuevo || "").trim())
     };
   }
 
@@ -252,18 +253,14 @@
       </article>`).join("");
   }
 
-  function pintarMenus() {
-    pintarDestacados();
-    pintarPacks();
-    const visibles = menus.filter((m) => !m.destacado && (categoria === "Todos" || m.categoria === categoria))
-      .sort((a, b) => b.disponible - a.disponible);
-    $("#tituloMenus").hidden = !(visibles.length && (!$("#destacados").hidden || !$("#packs").hidden));
-    $("#menus").innerHTML = visibles.map((m) => `
-      <article class="card ${m.disponible ? "" : "agotado"}" data-id="${m.id}">
+  function cardHtml(m) {
+    return `
+      <article class="card ${m.disponible ? "" : "agotado"} ${m.nuevo ? "card-nueva" : ""}" data-id="${m.id}">
         <div class="foto">
           ${m.imagen ? `<img src="${esc(m.imagen)}" alt="${esc(m.nombre)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
           <div class="sin-foto">🍲</div>
           <div class="tags">
+            ${m.nuevo ? `<span class="tag tag-nuevo">✦ Nuevo</span>` : ""}
             ${m.etiquetas.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}
             ${m.disponible ? "" : `<span class="tag off">Sin stock</span>`}
           </div>
@@ -277,7 +274,22 @@
             <span class="ctrl">${controlCantidad(m)}</span>
           </div>
         </div>
-      </article>`).join("");
+      </article>`;
+  }
+
+  function pintarMenus() {
+    pintarDestacados();
+    pintarPacks();
+    const visibles = menus.filter((m) => !m.destacado && (categoria === "Todos" || m.categoria === categoria))
+      .sort((a, b) => b.disponible - a.disponible);
+    // Menús nuevos (columna "nuevo" = si) arriba, con su propio título; el resto abajo
+    const nuevos = visibles.filter((m) => m.nuevo && m.disponible);
+    const resto = visibles.filter((m) => !nuevos.includes(m));
+    $("#nuevosBox").hidden = !nuevos.length;
+    $("#nuevos").innerHTML = nuevos.map(cardHtml).join("");
+    $("#tituloMenus").textContent = nuevos.length ? "Siguen en el menú" : "Nuestros menús";
+    $("#tituloMenus").hidden = !(resto.length && (nuevos.length || !$("#destacados").hidden || !$("#packs").hidden));
+    $("#menus").innerHTML = resto.map(cardHtml).join("");
   }
 
   function refrescarCard(id) {

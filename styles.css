@@ -221,3 +221,10 @@ input[type="radio"] { accent-color: var(--principal); }
 .pack-hint { font-size: .8rem; font-weight: 600; color: var(--principal); }
 .pack-msg { background: #E4EBDD; color: var(--principal-dark); padding: 8px 10px; border-radius: 8px; font-size: .88rem; margin: 0 0 10px; }
 .item-sub s { color: var(--muted); }
+
+/* Menús nuevos */
+.nuevos-box { margin-bottom: 28px; }
+.titulo-nuevos { color: var(--accent); font-size: 1.4rem; }
+.card-nueva { border: 2px solid var(--accent); box-shadow: 0 6px 22px rgba(180, 83, 47, .14); }
+.tag-nuevo { background: var(--accent); color: #fff; }
+@media (min-width: 760px) { .grid-nuevos { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); } }
