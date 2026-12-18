@@ -329,20 +329,25 @@
     const ps = [...new Set(menus.filter((m) => participa(m) && m.disponible).map((m) => m.precio))];
     return ps.length === 1 ? ps[0] : 0;
   }
-  function textoEscala(e, base) {
-    return base ? `${dinero(base - e.desc)} c/u` : `${dinero(e.desc)} menos c/u`;
-  }
 
   function pintarPacks() {
     const es = escalas().slice().reverse(), sec = $("#packs");
     sec.hidden = !es.length || !menus.some((m) => participa(m) && m.disponible);
     if (sec.hidden) return;
     const base = precioBase();
+    // Si todos los menús valen lo mismo se muestran precios finales; si no, cuánto se descuenta por vianda
+    const ult = es.length - 1;
+    const etiqueta = (e, i) => `<strong>${e.min}${i === ult ? " o más" : " viandas"}</strong>`;
     sec.innerHTML = `
-      <div class="packs-txt"><h2>Llevá más, pagá menos</h2><p>Combiná los menús como quieras: el precio baja según cuántas viandas lleves.</p></div>
+      <div class="packs-txt"><h2>Llevá más, pagá menos</h2><p>${base
+        ? "Combiná los menús como quieras: el precio baja según cuántas viandas lleves."
+        : "Combiná los menús como quieras: a cada vianda le descontamos según cuántas lleves."}</p></div>
       <ul class="escalas">
-        ${base ? `<li><strong>1 vianda</strong><span>${dinero(base)}</span><small>c/u</small></li>` : ""}
-        ${es.map((e, i) => `<li class="${i === es.length - 1 ? "mejor" : ""}"><strong>${e.min}${i === es.length - 1 ? " o más" : " viandas"}</strong><span>${base ? dinero(base - e.desc) : "−" + dinero(e.desc)}</span><small>c/u</small></li>`).join("")}
+        ${base
+          ? `<li><strong>1 vianda</strong><span>${dinero(base)}</span><small>c/u</small></li>` +
+            es.map((e, i) => `<li class="${i === ult ? "mejor" : ""}">${etiqueta(e, i)}<span>${dinero(base - e.desc)}</span><small>c/u</small></li>`).join("")
+          : `<li><strong>1 vianda</strong><span class="normal">Precio de lista</span></li>` +
+            es.map((e, i) => `<li class="${i === ult ? "mejor" : ""}">${etiqueta(e, i)}<span>−${dinero(e.desc)}</span><small>por vianda</small></li>`).join("")}
       </ul>`;
   }
 
@@ -379,7 +384,7 @@
     const base = precioBase();
     let msg = "";
     if (ah > 0) msg = `🎉 Precio por cantidad: ahorrás <strong>${dinero(ah)}</strong>.`;
-    if (prox && n > 0) msg += ` Sumá ${prox.min - n} vianda${prox.min - n > 1 ? "s" : ""} más y cada una te queda a <strong>${textoEscala(prox, base)}</strong>.`;
+    if (prox && n > 0) msg += ` Sumá ${prox.min - n} vianda${prox.min - n > 1 ? "s" : ""} más y ${base ? `cada una te queda a <strong>${dinero(base - prox.desc)} c/u</strong>` : `ahorrás <strong>${dinero(prox.desc)} en cada una</strong>`}.`;
     $("#packHint").innerHTML = msg.trim();
     $("#packHint").hidden = !msg;
     const faltaMinimo = C.pedidoMinimo && sub < C.pedidoMinimo;

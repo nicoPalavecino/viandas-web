@@ -228,3 +228,4 @@ input[type="radio"] { accent-color: var(--principal); }
 .card-nueva { border: 2px solid var(--accent); box-shadow: 0 6px 22px rgba(180, 83, 47, .14); }
 .tag-nuevo { background: var(--accent); color: #fff; }
 @media (min-width: 760px) { .grid-nuevos { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); } }
+.escalas span.normal { font-size: .95rem; white-space: normal; line-height: 1.2; }
